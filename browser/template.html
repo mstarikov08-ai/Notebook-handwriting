@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:">
+<title>Notebook handwriting</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e1e9ee;color:#192f4b;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{display:grid;grid-template-columns:clamp(335px,34vw,485px) 1fr;min-height:100vh}
+aside{background:white;padding:clamp(24px,3vw,48px);border-right:1px solid #ccd7df;display:flex;flex-direction:column;gap:22px}
+header,nav,.row,.exports{display:flex;align-items:center;gap:12px}nav,.row{justify-content:space-between}h1{font-size:23px;letter-spacing:-.7px;margin:0}header svg{width:37px;flex-shrink:0}p{margin:0;color:#536678;font-size:14px}
+button,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer;background:white;border:1px solid #b5c6d6;padding:9px 13px;border-radius:8px;font-weight:550;font-size:14px}button:hover,select:hover{background:#edf4ff}button:disabled{opacity:.47;cursor:default}
+.primary{background:#254997;color:white;border-color:#254997;flex:1}.primary:hover{background:#14377e}.link{border:0;background:none;color:#254997;padding:5px}
+:focus-visible{outline:3px solid #578bfc;outline-offset:3px}
+textarea{width:100%;margin:7px 0 3px;padding:14px;resize:vertical;min-height:140px;height:clamp(190px,32vh,480px);line-height:1.55;border:1px solid #b5c6d6;border-radius:8px;background:#fafcfe;font-size:16px}
+label,legend{font-weight:600}fieldset{border:0;margin:0;padding:0;display:flex;gap:8px;align-items:center}legend{float:left;flex:1}fieldset label{font-size:14px;font-weight:500;cursor:pointer}input{accent-color:#254997}
+select{min-width:145px}aside small{color:#536678;font-size:13px}#error{color:#a63619;font-weight:500;overflow-wrap:anywhere}#error:empty{display:none}
+section{min-width:0;padding:0 clamp(16px,4vw,70px) 55px}nav{max-width:890px;margin:auto;min-height:74px}nav button{background:transparent;border:0;padding:6px;color:#254997}
+nav div{display:flex;align-items:center;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}nav button:not(#vary){font-size:22px;min-width:34px}
+canvas{display:block;width:100%;max-width:890px;margin:auto;box-shadow:0 10px 24px #172b4e17,0 1px 3px #16293c18;background:white}
+footer{margin-top:auto;color:#536678;font-size:13px}details{margin-top:8px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow:auto}
+@media(min-width:781px){aside{position:sticky;top:0;height:100vh;overflow:auto}}
+@media(max-width:780px){main{display:block}aside{padding:18px 22px;gap:13px}textarea{height:150px}header svg{width:30px}h1{font-size:21px}nav{min-height:54px}.exports button{padding:10px 8px}footer{display:flex;gap:12px;flex-wrap:wrap}details{margin:0}h1,aside{min-width:0}section{padding:0 12px 24px}}
+</style>
+<main>
+<aside>
+<header><svg viewBox="0 0 40 44" fill="none" stroke="#254997" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 30 10 20 29 2Q31 0 34 3L37 6Q39 8 37 10L18 28Z" fill="#254997"/><path d="M10 20 18 28 7 30Z" fill="white"/><path stroke="white" d="M26 7 33 14"/><path d="M3 37Q8 31 16 36T36 35"/></svg><h1>Notebook handwriting</h1></header>
+<div>
+<div class="row"><label for="note">Your text</label><button class="link" id="clear">Clear</button></div>
+<textarea id="note" dir="auto" spellcheck="false" placeholder="Paste your notes here…">Слова на сегодня
+Сегодня я учу китайский язык.
+
+Words for today
+I keep my notes in blue ink.
+
+绿茶   lǜchá
+茶杯   chábēi
+窗边   chuāngbiān
+
+窗边有一杯绿茶。
+Chuāngbiān yǒu yì bēi lǜchá.</textarea>
+<p>Paste text from any assistant. Include pinyin where you want it to appear.</p>
+</div>
+<fieldset><legend>Paper</legend><label><input type="radio" name="bg" value="grid" checked> Grid</label><label><input type="radio" name="bg" value="plain"> Plain</label></fieldset>
+<div class="row"><label for="size">Page size</label><select id="size"><option>A4</option><option>US Letter</option></select></div>
+<p role="alert" id="error"></p>
+<div class="exports"><button id="pdf" class="primary" disabled>Save PDF</button><button id="png" disabled>Save page as PNG</button></div>
+<footer>Works offline. Text stays in this tab.
+<details><summary>Hanzi data license</summary><pre>__LICENSE__</pre></details></footer>
+</aside>
+<section aria-label="Handwriting preview">
+<nav><button id="vary" disabled>↻ Rewrite</button><div><button id="prev" aria-label="Previous page" disabled>‹</button><span id="counter" aria-live="polite">Loading…</span><button id="next" aria-label="Next page" disabled>›</button></div></nav>
+<canvas id="page" aria-label="Current handwritten page"></canvas>
+</section>
+</main>
+<script type="application/json" id="letters">__FORMS__</script>
+<script type="application/octet-stream" id="hanzi">__DATA__</script>
+<script>__SCRIPT__</script>
+</html>

@@ -7,8 +7,7 @@ from itertools import pairwise
 from pathlib import Path
 
 from hand import MM, Stroke, layout, prepare
-from PIL import Image, ImageChops, ImageDraw
-from reportlab.pdfgen.canvas import Canvas
+from portable import write_pdf
 
 PAPER = {"a4": (210, 297), "letter": (215.9, 279.4)}
 DPI = 300
@@ -83,6 +82,8 @@ def curve(points):
 
 
 def draw_stroke(mask, stroke, rng):
+    from PIL import Image, ImageChops, ImageDraw
+
     pts = list(curve(stroke.points))
     x0 = int(min(x for x, y in pts) * SCALE) - 12
     y0 = int(min(y for x, y in pts) * SCALE) - 12
@@ -128,6 +129,8 @@ def draw_stroke(mask, stroke, rng):
 
 
 def sheet(strokes, paper, rng, background):
+    from PIL import Image, ImageDraw
+
     dims = tuple(round(mm * DPI / 25.4) for mm in paper)
     ink = Image.new("L", tuple(2 * v for v in dims))
     for stroke in strokes:
@@ -159,7 +162,14 @@ def sheet(strokes, paper, rng, background):
 
 
 def render(
-    text, out, seed, paper="a4", background="plain", mistakes="occasional", pinyin="off"
+    text,
+    out,
+    seed,
+    paper="a4",
+    background="plain",
+    mistakes="occasional",
+    pinyin="off",
+    pdf_only=False,
 ):
     lines = prepare(text, pinyin)
     size = PAPER[paper]
@@ -170,6 +180,12 @@ def render(
     if pdf.exists() or any(out.glob("page-*.png")):
         raise ValueError("Choose a fresh output directory to avoid overwriting pages.")
     out.mkdir(parents=True, exist_ok=True)
+    if pdf_only:
+        rng.getrandbits(64)  # Keep the same line placement as the raster backend.
+        write_pdf(pdf, pages(rows, size, rng), size, background, curve)
+        return [], count
+    from reportlab.pdfgen.canvas import Canvas
+
     physical = tuple(mm * 72 / 25.4 for mm in size)
     doc = Canvas(str(pdf), pagesize=physical, invariant=True)
     doc.setTitle("Notebook handwriting")
@@ -194,6 +210,11 @@ def main():
         action="store_true",
         help="Print the prepared text for review without rendering.",
     )
+    parser.add_argument(
+        "--pdf-only",
+        action="store_true",
+        help="Draw a vector PDF without Pillow or ReportLab. Supply pinyin directly for a dependency-free run.",
+    )
     parser.add_argument("--paper", choices=PAPER, default="a4")
     parser.add_argument(
         "--seed", type=int, default=random.SystemRandom().getrandbits(48)
@@ -217,6 +238,10 @@ def main():
         if args["out"] is None:
             parser.error("--out is required when rendering")
         paths, count = render(text, **args)
+    except ModuleNotFoundError as error:
+        parser.error(
+            f"Missing {error.name}. Install requirements.txt or supply the readings in the input and run --pdf-only --pinyin off."
+        )
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(

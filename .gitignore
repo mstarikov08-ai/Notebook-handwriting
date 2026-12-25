@@ -7,3 +7,4 @@ output/
 *.jpg
 *.jpeg
 *.heic
+dist/
