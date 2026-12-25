@@ -1,0 +1,4 @@
+Pillow>=10
+reportlab>=4
+pypinyin>=0.55
+opencc-python-reimplemented>=0.1.7

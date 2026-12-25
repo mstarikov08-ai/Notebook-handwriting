@@ -1,0 +1,4 @@
+interface:
+  display_name: "Notebook handwriting"
+  short_description: "Write Russian, English, Hanzi and pinyin in blue ink"
+  default_prompt: "Use $notebook-handwriting to write my notes on squared paper with Hanzi and pinyin for Chinese lines, then export a PDF and PNGs."
